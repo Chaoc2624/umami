@@ -1,8 +1,11 @@
 import { z } from 'zod';
-import { hasValidBoardReports } from '@/permissions';
+import { BOARD_TYPES } from '@/lib/boards';
+import { syncDashboardWebsites } from '@/lib/dashboardSync';
 import { parseRequest } from '@/lib/request';
 import { badRequest, json, unauthorized } from '@/lib/response';
-import { createBoard, getBoard, updateBoard } from '@/queries/prisma';
+import type { BoardParameters } from '@/lib/types';
+import { hasValidBoardReports } from '@/permissions';
+import { createBoard, getActiveUserWebsites, getBoard, updateBoard } from '@/queries/prisma';
 
 export async function GET(request: Request) {
   const { auth, error } = await parseRequest(request);
@@ -11,13 +14,44 @@ export async function GET(request: Request) {
     return error();
   }
 
-  const board = await getBoard(auth.user.id);
+  const userId = auth.user.id;
+  const [board, websites] = await Promise.all([getBoard(userId), getActiveUserWebsites(userId)]);
 
-  if (board && board.userId !== auth.user.id) {
+  if (board && board.userId !== userId) {
     return unauthorized();
   }
 
-  return json(board);
+  const parameters =
+    board?.parameters && typeof board.parameters === 'object' && !Array.isArray(board.parameters)
+      ? (board.parameters as BoardParameters)
+      : {};
+  const syncedRows = syncDashboardWebsites(parameters.rows, websites);
+
+  if (!board) {
+    const now = new Date();
+
+    return json({
+      id: userId,
+      type: BOARD_TYPES.dashboard,
+      name: 'Dashboard',
+      description: '',
+      userId,
+      teamId: null,
+      createdAt: now,
+      updatedAt: now,
+      parameters: {
+        rows: syncedRows,
+      },
+    });
+  }
+
+  return json({
+    ...board,
+    parameters: {
+      ...parameters,
+      rows: syncedRows,
+    },
+  });
 }
 
 export async function POST(request: Request) {

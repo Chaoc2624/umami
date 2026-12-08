@@ -157,6 +157,35 @@ export async function getAllUserWebsitesIncludingTeamAccess(
   );
 }
 
+export async function getActiveUserWebsites(userId: string) {
+  return prisma.client.website.findMany({
+    where: {
+      deletedAt: null,
+      OR: [
+        { userId },
+        {
+          team: {
+            deletedAt: null,
+            members: {
+              some: {
+                userId,
+              },
+            },
+          },
+        },
+      ],
+    },
+    orderBy: {
+      createdAt: 'asc',
+    },
+    select: {
+      id: true,
+      name: true,
+      domain: true,
+    },
+  });
+}
+
 export async function getUserWebsites(userId: string, filters?: QueryFilters) {
   return getWebsites(
     {

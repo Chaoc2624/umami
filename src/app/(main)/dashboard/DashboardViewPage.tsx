@@ -2,11 +2,11 @@
 import { Column } from '@umami/react-zen';
 import { useEffect } from 'react';
 import { BoardControls } from '@/app/(main)/boards/[boardId]/BoardControls';
-import { BoardViewBody } from '@/app/(main)/boards/[boardId]/BoardViewBody';
 import { Empty } from '@/components/common/Empty';
 import { PageBody } from '@/components/common/PageBody';
 import { useBoard, useMessages, useNavigation } from '@/components/hooks';
 import { DashboardProvider } from './DashboardProvider';
+import { DashboardViewBody } from './DashboardViewBody';
 import { DashboardViewHeader } from './DashboardViewHeader';
 
 function DashboardContent() {
@@ -19,7 +19,7 @@ function DashboardContent() {
     return <Empty message={t(messages.emptyDashboard)} />;
   }
 
-  return <BoardViewBody />;
+  return <DashboardViewBody />;
 }
 
 export function DashboardViewPage() {

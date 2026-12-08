@@ -5,7 +5,7 @@ import { v4 as uuid } from 'uuid';
 import { useApi, useMessages, useModified, useNavigation } from '@/components/hooks';
 import { useBoardQuery } from '@/components/hooks/queries/useBoardQuery';
 import { BOARD_TYPES, getBoardType } from '@/lib/boards';
-import type { Board, BoardParameters } from '@/lib/types';
+import type { Board, BoardParameters, BoardRow } from '@/lib/types';
 import { getComponentDefinition } from './boardComponentRegistry';
 
 export type LayoutGetter = () => Partial<BoardParameters> | null;
@@ -15,6 +15,7 @@ export interface BoardContextValue {
   editing: boolean;
   updateBoard: (data: Partial<Board>) => void;
   saveBoard: () => Promise<Board>;
+  reorderRows?: (rows: BoardRow[]) => Promise<Board>;
   isPending: boolean;
   registerLayoutGetter: (getter: LayoutGetter) => void;
 }

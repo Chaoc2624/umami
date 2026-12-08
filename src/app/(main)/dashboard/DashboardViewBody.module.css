@@ -1,0 +1,61 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  position: relative;
+  list-style: none;
+}
+
+.legacyRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.legacyDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--zen-border);
+  border-radius: 8px;
+  background: var(--zen-surface);
+  color: var(--zen-fg-muted);
+  opacity: 0.6;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.legacyDragHandle:hover {
+  opacity: 1;
+  color: var(--zen-fg);
+  border-color: var(--zen-border-strong, var(--zen-border));
+}
+
+.legacyDragHandle:active,
+.legacyDragging .legacyDragHandle {
+  opacity: 1;
+  color: var(--zen-primary);
+  border-color: var(--zen-primary);
+  cursor: grabbing;
+}
+
+.legacyRowContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.legacyDragging .legacyRowContent {
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
